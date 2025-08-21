@@ -1,0 +1,28 @@
+# Maven build output
+/target/
+**/target/
+
+# IntelliJ IDEA
+.idea/
+*.iml
+*.iws
+*.ipr
+
+# Eclipse (just in case)
+.project
+.classpath
+.settings/
+
+# OS files
+.DS_Store
+Thumbs.db
+
+# Logs
+*.log
+logs/
+
+# Coverage reports (generated)
+/target/site/
+
+# Local environment
+.env
