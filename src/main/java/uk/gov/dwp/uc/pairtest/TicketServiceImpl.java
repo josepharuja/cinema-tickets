@@ -55,36 +55,31 @@ public class TicketServiceImpl implements TicketService {
     public void purchaseTickets(Long accountId, TicketTypeRequest... ticketTypeRequests) {
 
         log.info("Processing ticket purchase: accountId={}, requests={}", accountId, ticketTypeRequests);
-        try {
-            // Validate request
-            validator.validate(accountId, ticketTypeRequests);
 
-            log.debug("Validation passed for accountId={}", accountId);
+        // Validate request
+        validator.validate(accountId, ticketTypeRequests);
 
-            int totalAmount = calculateTotalTicketPrice(ticketTypeRequests);
-            log.info("Total payment to charge: {}", totalAmount);
+        log.debug("Validation passed for accountId={}", accountId);
 
-            // Call payment service
-            log.debug("Invoking payment service: accountId={}, amount={}", accountId, totalAmount);
-            paymentService.makePayment(accountId, totalAmount);
-            log.debug("Payment service call completed: accountId={}, amount={}", accountId, totalAmount);
+        int totalAmount = calculateTotalTicketPrice(ticketTypeRequests);
+        log.info("Total payment to charge: {}", totalAmount);
 
-            int totalSeats = calculateTotalSeats(ticketTypeRequests);
-            log.info("Total seats to reserve: {}", totalSeats);
+        // Call payment service
+        log.debug("Invoking payment service: accountId={}, amount={}", accountId, totalAmount);
+        paymentService.makePayment(accountId, totalAmount);
+        log.debug("Payment service call completed: accountId={}, amount={}", accountId, totalAmount);
 
-            // Call reservation service
-            log.debug("Invoking reservation service: accountId={}, seats={}", accountId, totalSeats);
-            reservationService.reserveSeat(accountId, totalSeats);
-            log.debug("Reservation service call completed: accountId={}, seats={}", accountId, totalSeats);
+        int totalSeats = calculateTotalSeats(ticketTypeRequests);
+        log.info("Total seats to reserve: {}", totalSeats);
 
-            log.info("Ticket purchase completed successfully: accountId={}.", accountId);
-            log.info("✅ Purchase completed: Account={}, Amount=£{}, Seats={}",
-                    accountId, totalAmount, totalSeats);
+        // Call reservation service
+        log.debug("Invoking reservation service: accountId={}, seats={}", accountId, totalSeats);
+        reservationService.reserveSeat(accountId, totalSeats);
+        log.debug("Reservation service call completed: accountId={}, seats={}", accountId, totalSeats);
 
-        } catch (InvalidPurchaseException ex) {
-            log.warn("❌ Purchase failed: Account={}, Reason={}", accountId, ex.getMessage());
-            throw ex;
-        }
+        log.info("Ticket purchase completed successfully: accountId={}.", accountId);
+        log.info("✅ Purchase completed: Account={}, Amount=£{}, Seats={}",
+                accountId, totalAmount, totalSeats);
 
     }
 

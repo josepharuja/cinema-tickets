@@ -11,7 +11,6 @@ import java.util.Arrays;
 import java.util.List;
 import java.util.Objects;
 import java.util.function.Predicate;
-import java.util.function.Function;
 
 /**
  * The TicketValidator class validates ticket purchase requests for various constraints
@@ -21,6 +20,8 @@ import java.util.function.Function;
 public class TicketValidator {
 
     private static final Logger log = LoggerFactory.getLogger(TicketValidator.class);
+
+    private static final int MAX_TICKETS = 25;
 
     // Functional predicates for reusability and clarity
     private final Predicate<Long> validAccountId = accountId -> accountId != null && accountId > 0;
@@ -32,7 +33,7 @@ public class TicketValidator {
     private final Predicate<TicketTypeRequest[]> hasTickets = requests ->
             Arrays.stream(requests).mapToInt(TicketTypeRequest::getNoOfTickets).sum() > 0;
     private final Predicate<TicketTypeRequest[]> withinTicketLimit = requests ->
-            Arrays.stream(requests).mapToInt(TicketTypeRequest::getNoOfTickets).sum() <= 25;
+            Arrays.stream(requests).mapToInt(TicketTypeRequest::getNoOfTickets).sum() <= MAX_TICKETS;
     private final Predicate<TicketTypeRequest[]> noDuplicateTypes = requests -> {
         long distinctTypes = Arrays.stream(requests)
                 .map(TicketTypeRequest::getTicketType)
@@ -40,8 +41,8 @@ public class TicketValidator {
         return distinctTypes == requests.length;
     };
 
-    // Business rule functions
-    private final Function<TicketTypeRequest[], Boolean> hasAdultWhenNeeded = requests -> {
+    // Business rule predicate
+    private final Predicate<TicketTypeRequest[]> hasAdultWhenNeeded = requests -> {
         int adults = getTicketCount(requests, TicketTypeRequest.Type.ADULT);
         int children = getTicketCount(requests, TicketTypeRequest.Type.CHILD);
         int infants = getTicketCount(requests, TicketTypeRequest.Type.INFANT);
@@ -84,7 +85,7 @@ public class TicketValidator {
             errors.add(ValidationErrorMessage.NO_TICKETS_REQUESTED.getMessage());
         if (!withinTicketLimit.test(requests))
             errors.add(ValidationErrorMessage.MAXIMUM_TICKETS_EXCEEDED.getMessage());
-        if (!hasAdultWhenNeeded.apply(requests))
+        if (!hasAdultWhenNeeded.test(requests))
             errors.add(ValidationErrorMessage.ADULT_REQUIRED.getMessage());
         if (!noDuplicateTypes.test(requests))
             errors.add(ValidationErrorMessage.DUPLICATE_TICKET_TYPE.getMessage());
@@ -101,7 +102,7 @@ public class TicketValidator {
     /**
      * Helper method to safely count tickets of a specific type.
      */
-    private int getTicketCount(TicketTypeRequest[] requests, TicketTypeRequest.Type type) {
+    private static int getTicketCount(TicketTypeRequest[] requests, TicketTypeRequest.Type type) {
         return Arrays.stream(requests)
                 .filter(r -> r.getTicketType() == type)
                 .mapToInt(TicketTypeRequest::getNoOfTickets)
