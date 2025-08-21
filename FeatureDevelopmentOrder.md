@@ -3,7 +3,7 @@
 This file maps out each feature by user story, including the recommended order for test-first (TDD) implementation.
 Each increment matches the acceptance criteria described in your requirements, including duplicate type restriction.
 
----
+
 
 | Feature Name                  | User Story #   | Acceptance Criteria Summary                                                                         | Suggested TDD Order |
 |-------------------------------|----------------|-----------------------------------------------------------------------------------------------------|---------------------|
@@ -19,7 +19,6 @@ Each increment matches the acceptance criteria described in your requirements, i
 | Automated Validation & Testing| 9 (Technical)  | JUnit/Mockito tests for all valid/invalid scenarios, including duplicates                           | With every feature  |
 | Non-Functional Requirements   | NF             | Logging, error messaging,                                                                           | Finalization        |
 
----
 
 ## 🏁 Recommended Development Steps (TDD-Driven)
 
@@ -59,7 +58,7 @@ Each increment matches the acceptance criteria described in your requirements, i
 
 
 
----
+
 
 ## 🗂️ User Story to Test/Feature Mapping
 
@@ -72,6 +71,6 @@ Each increment matches the acceptance criteria described in your requirements, i
 | Seat Reservation     | TicketServiceImplTest                  | TicketServiceImpl (seats)        |
 | Edge Cases/Duplicates| TicketServiceImplTest, TicketValidatorTest | Validator + Service          |
 
----
+
 
 This mapping reflects the explicit requirements—including no duplicate ticket types—and the recommended TDD development order.
