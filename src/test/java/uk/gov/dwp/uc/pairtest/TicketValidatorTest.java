@@ -13,7 +13,7 @@ class TicketValidatorTest {
 
     // Happy path
     @Test
-    void validate_acceptsValidMixedTickets() {
+    void validateAcceptsValidMixedTickets() {
         TicketTypeRequest adult = new TicketTypeRequest(TicketTypeRequest.Type.ADULT, 2);
         TicketTypeRequest child = new TicketTypeRequest(TicketTypeRequest.Type.CHILD, 1);
         TicketTypeRequest infant = new TicketTypeRequest(TicketTypeRequest.Type.INFANT, 1);
@@ -22,7 +22,7 @@ class TicketValidatorTest {
 
     // Structural validations
     @Test
-    void validate_rejectsNullAccountId() {
+    void validateRejectsNullAccountId() {
         TicketTypeRequest adult = new TicketTypeRequest(TicketTypeRequest.Type.ADULT, 1);
         InvalidPurchaseException ex = assertThrows(InvalidPurchaseException.class,
                 () -> validator.validate(null, adult));
@@ -31,7 +31,7 @@ class TicketValidatorTest {
     }
 
     @Test
-    void validate_rejectsZeroOrNegativeAccountId() {
+    void validateRejectsZeroOrNegativeAccountId() {
         TicketTypeRequest adult = new TicketTypeRequest(TicketTypeRequest.Type.ADULT, 1);
         InvalidPurchaseException ex1 = assertThrows(InvalidPurchaseException.class,
                 () -> validator.validate(0L, adult));
@@ -45,7 +45,7 @@ class TicketValidatorTest {
     }
 
     @Test
-    void validate_rejectsNullTicketRequestsArray() {
+    void validateRejectsNullTicketRequestsArray() {
         InvalidPurchaseException ex = assertThrows(InvalidPurchaseException.class,
                 () -> validator.validate(1L, (TicketTypeRequest[]) null));
         assertEquals(ValidationErrorMessage.NO_TICKET_REQUESTS.getMessage(), ex.getMessage());
@@ -53,7 +53,7 @@ class TicketValidatorTest {
     }
 
     @Test
-    void validate_rejectsEmptyTicketRequestsArray() {
+    void validateRejectsEmptyTicketRequestsArray() {
         InvalidPurchaseException ex = assertThrows(InvalidPurchaseException.class,
                 () -> validator.validate(1L));
         assertEquals(ValidationErrorMessage.NO_TICKET_REQUESTS.getMessage(), ex.getMessage());
@@ -61,7 +61,7 @@ class TicketValidatorTest {
     }
 
     @Test
-    void validate_rejectsNullElementInRequests() {
+    void validateRejectsNullElementInRequests() {
         TicketTypeRequest adult = new TicketTypeRequest(TicketTypeRequest.Type.ADULT, 1);
         InvalidPurchaseException ex = assertThrows(InvalidPurchaseException.class,
                 () -> validator.validate(1L, adult, null));
@@ -71,7 +71,7 @@ class TicketValidatorTest {
 
     // Business rule validations
     @Test
-    void validate_rejectsWhenTotalTicketsIsZero() {
+    void validateRejectsWhenTotalTicketsIsZero() {
         TicketTypeRequest adult = new TicketTypeRequest(TicketTypeRequest.Type.ADULT, 0);
         TicketTypeRequest child = new TicketTypeRequest(TicketTypeRequest.Type.CHILD, 0);
         TicketTypeRequest infant = new TicketTypeRequest(TicketTypeRequest.Type.INFANT, 0);
@@ -82,7 +82,7 @@ class TicketValidatorTest {
     }
 
     @Test
-    void validate_rejectsMoreThan25Tickets() {
+    void validateRejectsMoreThan25Tickets() {
         TicketTypeRequest manyAdults = new TicketTypeRequest(TicketTypeRequest.Type.ADULT, 26);
         InvalidPurchaseException ex = assertThrows(InvalidPurchaseException.class,
                 () -> validator.validate(1L, manyAdults));
@@ -91,7 +91,7 @@ class TicketValidatorTest {
     }
 
     @Test
-    void validate_rejectsChildWithoutAdult() {
+    void validateRejectsChildWithoutAdult() {
         TicketTypeRequest child = new TicketTypeRequest(TicketTypeRequest.Type.CHILD, 2);
         InvalidPurchaseException ex = assertThrows(InvalidPurchaseException.class,
                 () -> validator.validate(2L, child));
